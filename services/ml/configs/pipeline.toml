@@ -1,0 +1,66 @@
+# CreditAI training pipeline configuration.
+# Every run copies this file into its run directory, so a model can always be
+# traced back to the exact settings that produced it.
+
+[data]
+n_applicants = 60000
+seed = 42
+default_rate = 0.085            # target portfolio bad rate for the synthetic generator
+# train / valid / calib / test. The calibration split is held apart from the
+# tuning split so isotonic regression is not fitted on rows Optuna already saw.
+split_train = 0.65
+split_valid = 0.10
+split_calib = 0.05
+split_test = 0.20
+
+[woe]
+initial_bins = 20               # quantile pre-bins before monotonic merging
+min_bin_share = 0.05            # every bin must hold at least 5% of the population
+min_iv = 0.02                   # drop variables with IV below this before fitting the scorecard
+
+[scorecard]
+pdo = 20                        # points to double the odds
+base_score = 600
+base_odds = 50                  # good:bad odds at the base score
+C = 1.0
+
+[graph]
+method = "graphsage"            # "graphsage" | "pca" (fallback used when torch is unavailable)
+embedding_dim = 16
+hidden_dim = 32
+epochs = 250
+patience = 25
+lr = 0.01
+weight_decay = 0.0001
+dropout = 0.2
+label_mask_rate = 0.5           # share of training labels hidden each epoch (label trick)
+oof_folds = 5                   # out-of-fold embeddings for training rows
+max_group_size = 25             # identifiers shared by more applicants than this are treated as hubs and ignored
+
+[boosting]
+n_trials = 40
+max_rounds = 2000
+early_stopping_rounds = 50
+
+[risk]
+lgd = 0.45                      # unsecured retail, Basel foundation IRB senior unsecured
+ccf = 1.0                       # term loan: fully drawn at origination
+cost_of_funds = 0.075
+operating_cost = 0.02
+target_margin = 0.015
+min_rate = 0.105
+max_rate = 0.36
+
+[policy]
+approve_below = 0.08            # calibrated PD below this -> auto approve
+decline_above = 0.20            # calibrated PD above this -> decline; in between -> refer
+max_annuity_income = 0.65       # FOIR hard limit
+min_age = 21
+max_age = 70
+
+[fairness]
+dir_threshold = 0.80            # four-fifths rule
+dpd_threshold = 0.10
+
+[evaluation]
+bootstrap_samples = 200

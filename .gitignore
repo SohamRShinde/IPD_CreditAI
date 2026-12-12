@@ -1,0 +1,26 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+
+# data & model artefacts (reproducible with `make data train`)
+services/ml/data/
+services/ml/artifacts/
+
+# local databases and env
+*.db
+.env
+services/api/.env
+
+# web
+apps/web/node_modules/
+apps/web/dist/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
